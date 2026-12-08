@@ -1,5 +1,6 @@
 import Empty from "../../shared/ui/Empty/Empty";
 import Tile from "../../shared/ui/Tile/Tile";
+import ProfileForm from "../../features/profile/ui/ProfileForm";
 import styles from "./DashboardPage.module.css";
 
 const sections = ["Профиль", "Календарь", "Привычки", "Развлечения", "Новости"];
@@ -14,7 +15,11 @@ function DashboardPage() {
       <div className={styles.grid}>
         {sections.map((section) => (
           <Tile key={section} title={section}>
-            <Empty message="Раздел появится на следующих этапах." />
+            {section === "Профиль" ? (
+              <ProfileForm />
+            ) : (
+              <Empty message="Раздел появится на следующих этапах." />
+            )}
           </Tile>
         ))}
       </div>
