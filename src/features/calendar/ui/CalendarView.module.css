@@ -1,0 +1,82 @@
+.calendar {
+  display: grid;
+  gap: 12px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.controls button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #dde3ef;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekdays span {
+  color: #7b8497;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.day {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.day:hover {
+  border-color: #cfd6e7;
+  background: #f8f9fd;
+}
+
+.outside {
+  color: #adb4c2;
+}
+
+.today {
+  border-color: #7986c7;
+}
+
+.selected {
+  color: #fff;
+  background: #5b65a8;
+}
+
+.selected:hover {
+  border-color: #4e5793;
+  background: #4e5793;
+}
+
+.mark {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #45a174;
+  transform: translateX(-50%);
+}
+
+.selected .mark {
+  background: #a8ebc6;
+}
