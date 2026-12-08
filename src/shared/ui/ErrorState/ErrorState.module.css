@@ -1,0 +1,30 @@
+.error {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  color: #9c2f3c;
+}
+
+.message {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.retry {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #9c2f3c;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.retry:hover {
+  background: #7d2530;
+}
+
+.retry:focus-visible {
+  outline: 3px solid #e7a5ad;
+  outline-offset: 2px;
+}

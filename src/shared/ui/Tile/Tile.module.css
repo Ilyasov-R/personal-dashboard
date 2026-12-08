@@ -1,0 +1,21 @@
+.tile {
+  min-width: 0;
+  min-height: 200px;
+  overflow: hidden;
+  border: 1px solid #e5e9f2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(34 48 78 / 5%);
+}
+
+.title {
+  margin: 0;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid #edf0f6;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.content {
+  padding: 20px 22px 24px;
+}
