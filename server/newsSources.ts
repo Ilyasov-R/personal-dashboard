@@ -12,7 +12,7 @@ export const NEWS_SOURCES: NewsSource[] = [
     name: "Коммерсантъ",
     url: "https://www.kommersant.ru/RSS/news.xml",
   },
-  { code: "meduza", name: "Медуза", url: "https://meduza.io/rss/all" },
+  { code: "interfax", name: "Интерфакс", url: "https://www.interfax.ru/rss.asp" },
   {
     code: "ria",
     name: "РИА Новости",

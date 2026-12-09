@@ -6,6 +6,7 @@ import {
   parseNewsFeed,
 } from "./news";
 import { NEWS_SOURCES } from "./newsSources";
+import { NEWS_CATEGORIES } from "../src/shared/config/news";
 
 const validFeed = `<rss><channel>
   <item><title>Тестовая новость</title><link>https://example.com/news</link></item>
@@ -48,6 +49,18 @@ describe("parseNewsFeed", () => {
     ]);
   });
 
+  it("sets an impossible publication date to null", () => {
+    const xml = `<rss><channel>
+      <item>
+        <title>Новость с невозможной датой</title>
+        <link>https://example.com/invalid-date</link>
+        <pubDate>2026-02-30</pubDate>
+      </item>
+    </channel></rss>`;
+
+    expect(parseNewsFeed(xml, NEWS_SOURCES[0])[0].publishedAt).toBeNull();
+  });
+
   it("maps unrecognized rubrics to the shared 'Другое' category", () => {
     const xml = `<rss><channel>
       <item>
@@ -58,6 +71,28 @@ describe("parseNewsFeed", () => {
     </channel></rss>`;
 
     expect(parseNewsFeed(xml, NEWS_SOURCES[1])[0].category).toBe("Другое");
+  });
+
+  it("normalizes feed rubrics to the shared category list", () => {
+    const xml = `<rss><channel>
+      <item>
+        <title>Технологическая новость</title>
+        <link>https://example.com/technology</link>
+        <category>technology</category>
+      </item>
+      <item>
+        <title>Новость с неизвестной рубрикой</title>
+        <link>https://example.com/other</link>
+        <category>Политика</category>
+      </item>
+    </channel></rss>`;
+
+    const categories = parseNewsFeed(xml, NEWS_SOURCES[1]).map(
+      (article) => article.category,
+    );
+    const sharedCategories = new Set<string>(NEWS_CATEGORIES);
+    expect(categories).toEqual(["Технологии", "Другое"]);
+    expect(categories.every((category) => sharedCategories.has(category))).toBe(true);
   });
 
   it("discards duplicate ids and incomplete entries", () => {

@@ -3,7 +3,7 @@ import { initialProfile } from "../features/profile/model/profileSlice";
 import { initialCalendar, type CalendarState } from "../features/calendar/model/calendarSlice";
 import { initialHabits } from "../features/habits/model/habitsSlice";
 import { isHabitsState, type HabitsState } from "../features/habits/lib/habits";
-import { parseLocalDate } from "../features/calendar/lib/dates";
+import { formatLocalDate, parseLocalDate } from "../features/calendar/lib/dates";
 import { initialFortune, type FortuneState } from "../features/fortune/model/fortuneSlice";
 import { isFortuneState } from "../features/fortune/lib/fortune";
 import {
@@ -88,7 +88,7 @@ export function loadPersistedState(): PersistedState {
     ) {
       return {
         profile: parsed.state.profile,
-        calendar: { selectedDate: parsed.state.calendar.selectedDate },
+        calendar: { selectedDate: formatLocalDate(new Date()) },
         habits: parsed.state.habits,
         fortune:
           parsed.version === SCHEMA_VERSION &&

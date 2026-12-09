@@ -1,5 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import {
+  parseNewsPublicationDate,
   sortNewsByDate,
   type NewsArticle,
 } from "../src/features/news/lib/news.ts";
@@ -140,11 +141,8 @@ export function parseNewsFeed(xml: string, source: NewsSource): NewsArticle[] {
     if (!identity || !url || !title) continue;
 
     const rawDate = text(item.pubDate);
-    const parsedDate = rawDate ? new Date(rawDate) : null;
-    const publishedAt =
-      parsedDate && !Number.isNaN(parsedDate.getTime())
-        ? parsedDate.toISOString()
-        : null;
+    const parsedDate = rawDate ? parseNewsPublicationDate(rawDate) : null;
+    const publishedAt = parsedDate?.toISOString() ?? null;
     const categories = getCategories(item.category);
 
     const article: NewsArticle = {

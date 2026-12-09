@@ -20,7 +20,9 @@ function HabitsPanel() {
   const [title, setTitle] = useState("");
   const today = formatLocalDate(new Date());
   const future = isFutureDate(selectedDate, today);
-  const visibleHabits = habits.items.filter((habit) => isHabitVisible(habit, selectedDate));
+  const visibleHabits = habits.items.filter((habit) =>
+    isHabitVisible(habit, selectedDate, habits.doneByDate, today),
+  );
 
   return (
     <div className={styles.panel}>
@@ -79,7 +81,7 @@ function HabitsPanel() {
                     date: selectedDate,
                     today,
                   }))}
-                  disabled={future}
+                  disabled={future || habit.archived}
                   aria-pressed={done}
                 >
                   {done ? "✓" : ""}
@@ -93,14 +95,18 @@ function HabitsPanel() {
                     </span>
                   )}
                 </div>
-                <button
-                  type="button"
-                  className={styles.archive}
-                  onClick={() => dispatch(archiveHabit(habit.id))}
-                  aria-label={`Удалить привычку ${habit.title}`}
-                >
-                  Удалить
-                </button>
+                {habit.archived ? (
+                  <span className={styles.archiveStatus}>Архив</span>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.archive}
+                    onClick={() => dispatch(archiveHabit(habit.id))}
+                    aria-label={`Удалить привычку ${habit.title}`}
+                  >
+                    Удалить
+                  </button>
+                )}
               </li>
             );
           })}

@@ -61,4 +61,15 @@ describe("profile calculations", () => {
     );
     expect(validateProfile({ ...valid, birthDate: "" }, today)).toHaveProperty("birthDate");
   });
+
+  it("rejects impossible dates in profile calculations", () => {
+    expect(calculateAge("2026-02-30", today)).toBeNull();
+    expect(getZodiacSign("2026-02-30")).toBeNull();
+    expect(
+      validateProfile(
+        { name: "", birthDate: "2026-02-30", interests: [] },
+        today,
+      ),
+    ).toHaveProperty("birthDate");
+  });
 });

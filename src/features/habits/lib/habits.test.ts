@@ -36,4 +36,19 @@ describe("habit streaks", () => {
     expect(isHabitVisible(habit, "2026-11-30")).toBe(false);
     expect(isHabitVisible({ ...habit, archived: true }, "2026-12-08")).toBe(false);
   });
+
+  it("shows archived habits only on past days where they were completed", () => {
+    const archivedHabit = { ...habit, archived: true };
+    const doneByDate = { "2026-12-07": ["water"] };
+
+    expect(
+      isHabitVisible(archivedHabit, "2026-12-07", doneByDate, "2026-12-08"),
+    ).toBe(true);
+    expect(
+      isHabitVisible(archivedHabit, "2026-12-06", doneByDate, "2026-12-08"),
+    ).toBe(false);
+    expect(
+      isHabitVisible(archivedHabit, "2026-12-07", doneByDate, "2026-12-07"),
+    ).toBe(false);
+  });
 });

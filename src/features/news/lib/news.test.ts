@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateFreshness,
+  parseNewsPublicationDate,
   rankNews,
+  snapshotNewsOrder,
   sortNewsByDate,
   type NewsArticle,
   type NewsReactions,
@@ -69,6 +71,15 @@ describe("sortNewsByDate", () => {
       "undated",
       "invalid-date",
     ]);
+  });
+
+  describe("snapshotNewsOrder", () => {
+    it("removes the article hidden by a not-interested reaction", () => {
+      const previousOrder = ["hidden", "first", "second"];
+
+      expect(snapshotNewsOrder(previousOrder, "hidden")).toEqual(["first", "second"]);
+      expect(snapshotNewsOrder(previousOrder)).toEqual(previousOrder);
+    });
   });
 
   describe("rankNews", () => {
@@ -175,6 +186,9 @@ describe("sortNewsByDate", () => {
     it("uses freshness rules for missing, invalid, old, and future dates", () => {
       expect(calculateFreshness(null, now)).toBe(0);
       expect(calculateFreshness("не дата", now)).toBe(0);
+      expect(calculateFreshness("2026-02-30", now)).toBe(0);
+      expect(calculateFreshness("2026-02-30", new Date(0))).toBe(0);
+      expect(parseNewsPublicationDate("2026-02-30")).toBeNull();
       expect(calculateFreshness(new Date(now.getTime() + 60 * 60 * 1000).toISOString(), now)).toBe(20);
       expect(calculateFreshness(new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(), now)).toBe(10);
       expect(calculateFreshness(new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString(), now)).toBe(0);

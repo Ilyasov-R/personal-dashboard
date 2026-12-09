@@ -1,4 +1,5 @@
 import { normalizeNewsCategory } from "../../../shared/config/news.ts";
+import { parseLocalDate } from "../../calendar/lib/dates.ts";
 
 export type NewsArticle = {
   id: string;
@@ -39,10 +40,26 @@ export type RankedNewsArticle = NewsArticle & {
   reasons: string[];
 };
 
+export function snapshotNewsOrder(
+  articleIds: string[],
+  hiddenArticleId?: string,
+): string[] {
+  return hiddenArticleId
+    ? articleIds.filter((articleId) => articleId !== hiddenArticleId)
+    : [...articleIds];
+}
+
+export function parseNewsPublicationDate(publishedAt: string): Date | null {
+  const datePrefix = /^(\d{4}-\d{2}-\d{2})/.exec(publishedAt);
+  if (datePrefix && !parseLocalDate(datePrefix[1])) return null;
+
+  const timestamp = Date.parse(publishedAt);
+  return Number.isFinite(timestamp) ? new Date(timestamp) : null;
+}
+
 function getTimestamp(publishedAt: string | null): number {
   if (!publishedAt) return 0;
-  const timestamp = Date.parse(publishedAt);
-  return Number.isFinite(timestamp) ? timestamp : 0;
+  return parseNewsPublicationDate(publishedAt)?.getTime() ?? 0;
 }
 
 export function sortNewsByDate(articles: NewsArticle[]): NewsArticle[] {
@@ -78,8 +95,8 @@ function calculateAge(birthDate: string, now: Date): number | null {
 
 export function calculateFreshness(publishedAt: string | null, now = new Date()): number {
   if (!publishedAt) return 0;
-  const timestamp = Date.parse(publishedAt);
-  if (!Number.isFinite(timestamp)) return 0;
+  const timestamp = parseNewsPublicationDate(publishedAt)?.getTime();
+  if (timestamp === undefined || timestamp === null) return 0;
 
   const ageInHours = Math.max(0, (now.getTime() - timestamp) / (60 * 60 * 1000));
   return Math.max(0, 20 * (1 - ageInHours / 48));

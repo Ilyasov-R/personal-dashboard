@@ -38,8 +38,20 @@ export function calculateHabitStreak(
   return streak;
 }
 
-export function isHabitVisible(habit: Habit, date: string): boolean {
-  return !habit.archived && compareLocalDates(habit.createdAt, date) <= 0;
+export function isHabitVisible(
+  habit: Habit,
+  date: string,
+  doneByDate?: Record<string, string[]>,
+  today?: string,
+): boolean {
+  if (habit.archived) {
+    return Boolean(
+      today &&
+      compareLocalDates(date, today) < 0 &&
+      doneByDate?.[date]?.includes(habit.id),
+    );
+  }
+  return compareLocalDates(habit.createdAt, date) <= 0;
 }
 
 export function isHabitsState(value: unknown): value is HabitsState {

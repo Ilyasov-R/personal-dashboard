@@ -110,3 +110,8 @@
 .archive {
   padding: 7px 8px;
 }
+
+.archiveStatus {
+  color: #7b8497;
+  font-size: 0.75rem;
+}

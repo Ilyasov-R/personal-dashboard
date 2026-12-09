@@ -5,7 +5,13 @@ import Skeleton from "../../../shared/ui/Skeleton/Skeleton";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { useGetNewsQuery } from "../model/newsApi";
 import { resetReactions, toggleReaction } from "../model/newsSlice";
-import { rankNews, sortNewsByDate, type NewsArticle, type NewsReaction } from "../lib/news";
+import {
+  rankNews,
+  snapshotNewsOrder,
+  sortNewsByDate,
+  type NewsArticle,
+  type NewsReaction,
+} from "../lib/news";
 import styles from "./NewsFeed.module.css";
 
 function getErrorMessage(error: unknown): string {
@@ -114,7 +120,10 @@ function NewsFeed() {
   }
 
   function setArticleReaction(article: NewsArticle, value: NewsReaction["value"]) {
-    setPositionSnapshot(lastRenderedIds.current);
+    const hidesArticle = value === "not_interested" || value === -1;
+    setPositionSnapshot(
+      snapshotNewsOrder(lastRenderedIds.current, hidesArticle ? article.id : undefined),
+    );
     dispatch(
       toggleReaction({
         articleId: article.id,
