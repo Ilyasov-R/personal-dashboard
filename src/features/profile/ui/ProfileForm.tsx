@@ -9,18 +9,10 @@ import {
   type ProfileErrors,
 } from "../lib/profile";
 import { saveProfile } from "../model/profileSlice";
+import { INTEREST_CATEGORIES } from "../../../shared/config/news.ts";
 import styles from "./ProfileForm.module.css";
 
-const interestOptions = [
-  "Общество",
-  "Технологии",
-  "Наука",
-  "Культура",
-  "Спорт",
-  "Экономика",
-  "Здоровье",
-  "Путешествия",
-];
+const interestOptions = INTEREST_CATEGORIES;
 
 function getAgeLabel(age: number): string {
   const lastTwoDigits = age % 100;

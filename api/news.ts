@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { getNews, NEWS_CACHE_CONTROL } from "../server/news.ts";
+import { getNews, getNewsCacheControl } from "../server/news.ts";
 
 export default async function handler(
   request: IncomingMessage,
@@ -17,7 +17,7 @@ export default async function handler(
   response.setHeader("Content-Type", "application/json; charset=utf-8");
   response.setHeader(
     "Cache-Control",
-    result.status === 200 ? NEWS_CACHE_CONTROL : "no-store",
+    getNewsCacheControl(result),
   );
   response.end(JSON.stringify(result.body));
 }

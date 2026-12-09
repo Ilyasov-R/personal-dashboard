@@ -4,6 +4,10 @@ import {
   type NewsArticle,
 } from "../src/features/news/lib/news.ts";
 import { NEWS_SOURCES, type NewsSource } from "./newsSources.ts";
+import {
+  normalizeNewsCategory,
+  type NewsCategory,
+} from "../src/shared/config/news.ts";
 
 export type FailedNewsSource = {
   source: string;
@@ -21,7 +25,11 @@ export type NewsResult =
 
 const requestTimeoutMs = 8_000;
 const cacheDurationMs = 180_000;
+const partialCacheDurationMs = 15_000;
 export const NEWS_CACHE_CONTROL = "public, max-age=180, s-maxage=180";
+export const NEWS_PARTIAL_CACHE_CONTROL =
+  "public, max-age=15, s-maxage=15";
+export const NEWS_NO_CACHE_CONTROL = "no-store";
 const parser = new XMLParser({
   ignoreAttributes: false,
   parseTagValue: false,
@@ -71,6 +79,41 @@ function getCategories(value: unknown): string[] {
   return values.map(text).filter(Boolean);
 }
 
+function mapCategory(categories: string[]): NewsCategory {
+  const aliases: Record<string, NewsCategory> = {
+    technology: "Технологии",
+    technologies: "Технологии",
+    tech: "Технологии",
+    технологии: "Технологии",
+    science: "Наука",
+    наука: "Наука",
+    culture: "Культура",
+    культура: "Культура",
+    спорт: "Спорт",
+    sports: "Спорт",
+    economy: "Экономика",
+    economics: "Экономика",
+    экономика: "Экономика",
+    health: "Здоровье",
+    здоровье: "Здоровье",
+    travel: "Путешествия",
+    путешествия: "Путешествия",
+    society: "Общество",
+    общество: "Общество",
+    incident: "Происшествия",
+    incidents: "Происшествия",
+    происшествия: "Происшествия",
+  };
+
+  for (const category of categories) {
+    const canonical = normalizeNewsCategory(category);
+    if (canonical) return canonical;
+    const alias = aliases[category.trim().toLocaleLowerCase("ru-RU")];
+    if (alias) return alias;
+  }
+  return "Другое";
+}
+
 function getSummary(value: unknown): string | null {
   const summary = text(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   return summary || null;
@@ -110,7 +153,7 @@ export function parseNewsFeed(xml: string, source: NewsSource): NewsArticle[] {
       url,
       source: source.name,
       sourceCode: source.code,
-      category: categories[0] ?? "Новости",
+      category: mapCategory(categories),
       publishedAt,
       summary: getSummary(item.description ?? item["content:encoded"]),
     };
@@ -242,10 +285,21 @@ export async function getNews(): Promise<NewsResult> {
   try {
     const result = await request;
     if (result.status === 200) {
-      cachedNews = { result, expiresAt: Date.now() + cacheDurationMs };
+      const duration =
+        result.body.failedSources.length > 0
+          ? partialCacheDurationMs
+          : cacheDurationMs;
+      cachedNews = { result, expiresAt: Date.now() + duration };
     }
     return result;
   } finally {
     inFlightNews = null;
   }
+}
+
+export function getNewsCacheControl(result: NewsResult): string {
+  if (result.status !== 200) return NEWS_NO_CACHE_CONTROL;
+  return result.body.failedSources.length > 0
+    ? NEWS_PARTIAL_CACHE_CONTROL
+    : NEWS_CACHE_CONTROL;
 }

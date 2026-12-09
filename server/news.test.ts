@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getNews, loadSource, parseNewsFeed } from "./news";
+import {
+  getNews,
+  getNewsCacheControl,
+  loadSource,
+  parseNewsFeed,
+} from "./news";
 import { NEWS_SOURCES } from "./newsSources";
 
 const validFeed = `<rss><channel>
@@ -8,6 +13,7 @@ const validFeed = `<rss><channel>
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("parseNewsFeed", () => {
@@ -36,10 +42,22 @@ describe("parseNewsFeed", () => {
       {
         id: "kommersant:https://example.com/two",
         title: "Новость без guid",
-        category: "Новости",
+        category: "Другое",
         publishedAt: null,
       },
     ]);
+  });
+
+  it("maps unrecognized rubrics to the shared 'Другое' category", () => {
+    const xml = `<rss><channel>
+      <item>
+        <title>Новость</title>
+        <link>https://example.com/story</link>
+        <category>Политика</category>
+      </item>
+    </channel></rss>`;
+
+    expect(parseNewsFeed(xml, NEWS_SOURCES[1])[0].category).toBe("Другое");
   });
 
   it("discards duplicate ids and incomplete entries", () => {
@@ -111,5 +129,34 @@ describe("getNews", () => {
     expect(firstResult.status).toBe(200);
     expect(secondResult).toBe(firstResult);
     expect(fetchMock).toHaveBeenCalledTimes(NEWS_SOURCES.length);
+  });
+
+  it("caches partial results for at most 15 seconds", async () => {
+    const currentTime = Date.now() + 200_000;
+    const now = vi.spyOn(Date, "now").mockReturnValue(currentTime);
+    const failedSourceUrl = NEWS_SOURCES[1].url;
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      if (String(input) === failedSourceUrl) {
+        throw new Error("Источник недоступен");
+      }
+      return new Response(validFeed, { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const firstResult = await getNews();
+
+    expect(firstResult.status).toBe(200);
+    expect(firstResult.body.failedSources).toHaveLength(1);
+    expect(getNewsCacheControl(firstResult)).toBe(
+      "public, max-age=15, s-maxage=15",
+    );
+    expect(await getNews()).toBe(firstResult);
+    expect(fetchMock).toHaveBeenCalledTimes(NEWS_SOURCES.length);
+
+    now.mockReturnValue(currentTime + 15_000);
+    const refreshedResult = await getNews();
+
+    expect(refreshedResult).not.toBe(firstResult);
+    expect(fetchMock).toHaveBeenCalledTimes(NEWS_SOURCES.length * 2);
   });
 });

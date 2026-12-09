@@ -6,6 +6,11 @@ import {
   type NewsArticle,
   type NewsReactions,
 } from "./news";
+import {
+  INTEREST_CATEGORIES,
+  NEWS_CATEGORIES,
+  normalizeNewsCategory,
+} from "../../../shared/config/news";
 
 const articles: NewsArticle[] = [
   {
@@ -173,6 +178,14 @@ describe("sortNewsByDate", () => {
       expect(calculateFreshness(new Date(now.getTime() + 60 * 60 * 1000).toISOString(), now)).toBe(20);
       expect(calculateFreshness(new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(), now)).toBe(10);
       expect(calculateFreshness(new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString(), now)).toBe(0);
+    });
+  });
+
+  describe("news category configuration", () => {
+    it("uses one shared set of interest and news categories", () => {
+      expect(INTEREST_CATEGORIES).toContain("Технологии");
+      expect(NEWS_CATEGORIES).toContain("Происшествия");
+      expect(normalizeNewsCategory("технологии")).toBe("Технологии");
     });
   });
 });

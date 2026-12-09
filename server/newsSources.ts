@@ -4,16 +4,7 @@ export type NewsSource = {
   url: string;
 };
 
-export const NEWS_CATEGORIES = [
-  "Общество",
-  "Технологии",
-  "Наука",
-  "Культура",
-  "Спорт",
-  "Экономика",
-  "Здоровье",
-  "Путешествия",
-] as const;
+export { NEWS_CATEGORIES } from "../src/shared/config/news.ts";
 
 export const NEWS_SOURCES: NewsSource[] = [
   {
@@ -21,7 +12,7 @@ export const NEWS_SOURCES: NewsSource[] = [
     name: "Коммерсантъ",
     url: "https://www.kommersant.ru/RSS/news.xml",
   },
-  { code: "tass", name: "ТАСС", url: "https://tass.ru/rss/v2.xml" },
+  { code: "meduza", name: "Медуза", url: "https://meduza.io/rss/all" },
   {
     code: "ria",
     name: "РИА Новости",

@@ -1,3 +1,5 @@
+import { normalizeNewsCategory } from "../../../shared/config/news.ts";
+
 export type NewsArticle = {
   id: string;
   title: string;
@@ -129,7 +131,9 @@ export function rankNews(
   const sourceReactions = new Map<string, number>();
   for (const reaction of Object.values(reactions)) {
     const value = reactionValue(reaction);
-    const category = reaction.category.trim().toLocaleLowerCase("ru-RU");
+    const canonicalCategory =
+      normalizeNewsCategory(reaction.category) ?? reaction.category;
+    const category = canonicalCategory.toLocaleLowerCase("ru-RU");
     const source = reaction.source.trim().toLocaleLowerCase("ru-RU");
     if (category) {
       categoryReactions.set(category, (categoryReactions.get(category) ?? 0) + value);
@@ -146,7 +150,8 @@ export function rankNews(
       if (
         age !== null &&
         age < 18 &&
-        article.category.toLocaleLowerCase("ru-RU") === "происшествия"
+        (normalizeNewsCategory(article.category) ?? article.category)
+          .toLocaleLowerCase("ru-RU") === "происшествия"
       ) {
         return false;
       }
@@ -156,10 +161,18 @@ export function rankNews(
       const reasons: string[] = [];
       let score = 0;
 
-      const category = article.category.toLocaleLowerCase("ru-RU");
-      if (interests.some((interest) => interest.toLocaleLowerCase("ru-RU") === category)) {
+      const canonicalCategory =
+        normalizeNewsCategory(article.category) ?? article.category;
+      const category = canonicalCategory.toLocaleLowerCase("ru-RU");
+      if (
+        interests.some((interest) => {
+          const canonicalInterest =
+            normalizeNewsCategory(interest) ?? interest;
+          return canonicalInterest.toLocaleLowerCase("ru-RU") === category;
+        })
+      ) {
         score += 50;
-        reasons.push(`Ваш интерес: ${article.category} +50`);
+        reasons.push(`Ваш интерес: ${canonicalCategory} +50`);
       }
 
       const rawCategoryScore = categoryReactions.get(category) ?? 0;
@@ -192,7 +205,7 @@ export function rankNews(
         reasons.push("Вы отметили статью как интересную");
       }
 
-      return { ...article, score, reasons };
+      return { ...article, category: canonicalCategory, score, reasons };
     })
     .sort((first, second) => second.score - first.score);
 }
