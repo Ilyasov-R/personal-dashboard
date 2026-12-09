@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import profileReducer from "../features/profile/model/profileSlice";
 import calendarReducer from "../features/calendar/model/calendarSlice";
 import habitsReducer from "../features/habits/model/habitsSlice";
+import fortuneReducer from "../features/fortune/model/fortuneSlice";
 import { loadPersistedState, savePersistedState } from "./persistence";
 
 export const store = configureStore({
@@ -9,6 +10,7 @@ export const store = configureStore({
     profile: profileReducer,
     calendar: calendarReducer,
     habits: habitsReducer,
+    fortune: fortuneReducer,
   },
   preloadedState: loadPersistedState(),
 });
@@ -19,6 +21,7 @@ store.subscribe(() => {
     profile: state.profile,
     calendar: state.calendar,
     habits: state.habits,
+    fortune: state.fortune,
   });
 });
 

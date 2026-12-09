@@ -1,0 +1,132 @@
+.panel {
+  display: grid;
+  gap: 18px;
+}
+
+.notice,
+.date,
+.section p {
+  margin: 0;
+}
+
+.date {
+  color: #667085;
+  font-size: 0.86rem;
+}
+
+.notice {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff6d8;
+  color: #745c16;
+  font-size: 0.86rem;
+}
+
+.entertainment,
+.section {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #edf0f6;
+}
+
+.entertainment {
+  color: #667085;
+  font-size: 0.78rem;
+}
+
+.section h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.text {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f4f6fb;
+  line-height: 1.45;
+}
+
+.choices,
+.diceActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card,
+.diceButton,
+.reset {
+  min-height: 38px;
+  border: 1px solid #cdd4e1;
+  border-radius: 9px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+  cursor: pointer;
+}
+
+.card {
+  flex: 1 1 90px;
+  padding: 8px 6px;
+}
+
+.diceButton,
+.reset {
+  padding: 8px 12px;
+  background: #4c579d;
+  color: #fff;
+  border-color: #4c579d;
+  font-weight: 650;
+}
+
+.card:hover,
+.diceButton:hover,
+.reset:hover {
+  background: #394582;
+  color: #fff;
+}
+
+.card:disabled,
+.diceButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.card:focus-visible,
+.diceButton:focus-visible,
+.reset:focus-visible {
+  outline: 3px solid #aeb8ff;
+  outline-offset: 2px;
+}
+
+.result {
+  margin: 0;
+  font-weight: 700;
+}
+
+.rolls {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rolls li {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #eef1ff;
+  color: #394582;
+  font-weight: 800;
+}
+
+.rule {
+  color: #667085;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}

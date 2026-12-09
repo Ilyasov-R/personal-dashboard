@@ -3,6 +3,7 @@ import Tile from "../../shared/ui/Tile/Tile";
 import ProfileForm from "../../features/profile/ui/ProfileForm";
 import CalendarView from "../../features/calendar/ui/CalendarView";
 import HabitsPanel from "../../features/habits/ui/HabitsPanel";
+import FortunePanel from "../../features/fortune/ui/FortunePanel";
 import styles from "./DashboardPage.module.css";
 
 const sections = ["Профиль", "Календарь", "Привычки", "Развлечения", "Новости"];
@@ -23,6 +24,8 @@ function DashboardPage() {
               <CalendarView />
             ) : section === "Привычки" ? (
               <HabitsPanel />
+            ) : section === "Развлечения" ? (
+              <FortunePanel />
             ) : (
               <Empty message="Раздел появится на следующих этапах." />
             )}
