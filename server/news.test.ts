@@ -1,6 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { parseNewsFeed } from "./news";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getNews, loadSource, parseNewsFeed } from "./news";
 import { NEWS_SOURCES } from "./newsSources";
+
+const validFeed = `<rss><channel>
+  <item><title>Тестовая новость</title><link>https://example.com/news</link></item>
+</channel></rss>`;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("parseNewsFeed", () => {
   it("uses the source code with guid and falls back to the article link", () => {
@@ -43,5 +51,65 @@ describe("parseNewsFeed", () => {
 
     expect(parseNewsFeed(xml, NEWS_SOURCES[0])).toHaveLength(1);
     expect(parseNewsFeed(xml, NEWS_SOURCES[0])[0].title).toBe("Повтор");
+  });
+
+  it("reports an unrecognized feed structure", () => {
+    expect(() => parseNewsFeed("<html>not an RSS feed</html>", NEWS_SOURCES[0])).toThrow(
+      "Структура RSS не распознана.",
+    );
+  });
+});
+
+describe("loadSource", () => {
+  it("retries a timeout once", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new DOMException("timeout", "TimeoutError"))
+      .mockResolvedValueOnce(new Response(validFeed, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(loadSource(NEWS_SOURCES[0])).resolves.toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries a server error once but does not retry client errors", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValueOnce(new Response(validFeed, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(loadSource(NEWS_SOURCES[0])).resolves.toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    fetchMock.mockReset().mockResolvedValue(new Response("", { status: 403 }));
+    await expect(loadSource(NEWS_SOURCES[0])).rejects.toThrow("HTTP 403");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not retry feed parsing errors", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response("<html>not RSS</html>", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(loadSource(NEWS_SOURCES[0])).rejects.toThrow("Ошибка разбора RSS");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("getNews", () => {
+  it("caches a successful result in memory", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(validFeed, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const firstResult = await getNews();
+    const secondResult = await getNews();
+
+    expect(firstResult.status).toBe(200);
+    expect(secondResult).toBe(firstResult);
+    expect(fetchMock).toHaveBeenCalledTimes(NEWS_SOURCES.length);
   });
 });

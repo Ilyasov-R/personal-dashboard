@@ -3,6 +3,7 @@ import profileReducer from "../features/profile/model/profileSlice";
 import calendarReducer from "../features/calendar/model/calendarSlice";
 import habitsReducer from "../features/habits/model/habitsSlice";
 import fortuneReducer from "../features/fortune/model/fortuneSlice";
+import newsReactionsReducer from "../features/news/model/newsSlice";
 import { newsApi } from "../features/news/model/newsApi";
 import { loadPersistedState, savePersistedState } from "./persistence";
 
@@ -12,6 +13,7 @@ export const store = configureStore({
     calendar: calendarReducer,
     habits: habitsReducer,
     fortune: fortuneReducer,
+    newsReactions: newsReactionsReducer,
     [newsApi.reducerPath]: newsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
@@ -26,6 +28,7 @@ store.subscribe(() => {
     calendar: state.calendar,
     habits: state.habits,
     fortune: state.fortune,
+    newsReactions: state.newsReactions,
   });
 });
 

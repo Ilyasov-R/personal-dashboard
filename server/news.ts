@@ -19,12 +19,26 @@ export type NewsResult =
   | { status: 200; body: NewsResponse }
   | { status: 502; body: NewsResponse & { message: string } };
 
-const requestTimeoutMs = 30_000;
+const requestTimeoutMs = 8_000;
+const cacheDurationMs = 180_000;
+export const NEWS_CACHE_CONTROL = "public, max-age=180, s-maxage=180";
 const parser = new XMLParser({
   ignoreAttributes: false,
   parseTagValue: false,
   trimValues: true,
 });
+let cachedNews: { result: NewsResult; expiresAt: number } | null = null;
+let inFlightNews: Promise<NewsResult> | null = null;
+
+class NewsSourceError extends Error {
+  constructor(
+    message: string,
+    readonly retryable: boolean,
+  ) {
+    super(message);
+    this.name = "NewsSourceError";
+  }
+}
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null
@@ -64,6 +78,12 @@ function getSummary(value: unknown): string | null {
 
 export function parseNewsFeed(xml: string, source: NewsSource): NewsArticle[] {
   const document: unknown = parser.parse(xml);
+  const root = asRecord(document);
+  const rss = asRecord(root?.rss);
+  const rdf = asRecord(root?.["rdf:RDF"]);
+  if (!asRecord(rss?.channel) && !rdf) {
+    throw new Error("Структура RSS не распознана.");
+  }
   const articles = new Map<string, NewsArticle>();
 
   for (const rawItem of getItems(document)) {
@@ -105,23 +125,78 @@ function getErrorMessage(error: unknown): string {
   return "Неизвестная ошибка";
 }
 
-async function loadSource(source: NewsSource): Promise<NewsArticle[]> {
-  const response = await fetch(source.url, {
-    headers: {
-      "User-Agent": "PersonalCalendarNews/1.0",
-      Accept:
-        "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
-    },
-    signal: AbortSignal.timeout(requestTimeoutMs),
-  });
-  if (!response.ok) {
-    throw new Error(`Источник ответил HTTP ${response.status}`);
-  }
-
-  return parseNewsFeed(await response.text(), source);
+function isTimeoutError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    (error.name === "TimeoutError" || error.name === "AbortError")
+  );
 }
 
-export async function getNews(): Promise<NewsResult> {
+function requestFailure(error: unknown, signal: AbortSignal): NewsSourceError {
+  if (signal.aborted || isTimeoutError(error)) {
+    return new NewsSourceError(`Таймаут запроса: превышено ${requestTimeoutMs / 1000} секунд.`, true);
+  }
+  return new NewsSourceError(`Ошибка запроса: ${getErrorMessage(error)}`, false);
+}
+
+async function loadSourceAttempt(source: NewsSource): Promise<NewsArticle[]> {
+  const signal = AbortSignal.timeout(requestTimeoutMs);
+  let response: Response;
+  try {
+    response = await fetch(source.url, {
+      headers: {
+        "User-Agent": "PersonalCalendarNews/1.0",
+        Accept:
+          "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+      },
+      signal,
+    });
+  } catch (error) {
+    throw requestFailure(error, signal);
+  }
+
+  if (!response.ok) {
+    throw new NewsSourceError(`HTTP ${response.status}`, response.status >= 500);
+  }
+
+  let xml: string;
+  try {
+    xml = await response.text();
+  } catch (error) {
+    throw requestFailure(error, signal);
+  }
+
+  try {
+    return parseNewsFeed(xml, source);
+  } catch (error) {
+    throw new NewsSourceError(
+      `Ошибка разбора RSS: ${getErrorMessage(error)}`,
+      false,
+    );
+  }
+}
+
+export async function loadSource(source: NewsSource): Promise<NewsArticle[]> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return await loadSourceAttempt(source);
+    } catch (error) {
+      if (
+        attempt === 0 &&
+        error instanceof NewsSourceError &&
+        error.retryable
+      ) {
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw new Error("Не удалось загрузить источник новостей после повтора.");
+}
+
+async function loadNews(): Promise<NewsResult> {
   const settled = await Promise.allSettled(
     NEWS_SOURCES.map(async (source) => ({
       source,
@@ -154,4 +229,23 @@ export async function getNews(): Promise<NewsResult> {
         body: { ...body, message: "Все источники новостей сейчас недоступны." },
       }
     : { status: 200, body };
+}
+
+export async function getNews(): Promise<NewsResult> {
+  if (cachedNews && cachedNews.expiresAt > Date.now()) {
+    return cachedNews.result;
+  }
+  if (inFlightNews) return inFlightNews;
+
+  const request = loadNews();
+  inFlightNews = request;
+  try {
+    const result = await request;
+    if (result.status === 200) {
+      cachedNews = { result, expiresAt: Date.now() + cacheDurationMs };
+    }
+    return result;
+  } finally {
+    inFlightNews = null;
+  }
 }
