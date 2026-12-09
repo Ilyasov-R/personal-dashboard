@@ -3,6 +3,7 @@ import profileReducer from "../features/profile/model/profileSlice";
 import calendarReducer from "../features/calendar/model/calendarSlice";
 import habitsReducer from "../features/habits/model/habitsSlice";
 import fortuneReducer from "../features/fortune/model/fortuneSlice";
+import { newsApi } from "../features/news/model/newsApi";
 import { loadPersistedState, savePersistedState } from "./persistence";
 
 export const store = configureStore({
@@ -11,7 +12,10 @@ export const store = configureStore({
     calendar: calendarReducer,
     habits: habitsReducer,
     fortune: fortuneReducer,
+    [newsApi.reducerPath]: newsApi.reducer,
   },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(newsApi.middleware),
   preloadedState: loadPersistedState(),
 });
 

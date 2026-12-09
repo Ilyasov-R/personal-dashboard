@@ -1,12 +1,12 @@
-import Empty from "../../shared/ui/Empty/Empty";
 import Tile from "../../shared/ui/Tile/Tile";
 import ProfileForm from "../../features/profile/ui/ProfileForm";
 import CalendarView from "../../features/calendar/ui/CalendarView";
 import HabitsPanel from "../../features/habits/ui/HabitsPanel";
 import FortunePanel from "../../features/fortune/ui/FortunePanel";
+import NewsFeed from "../../features/news/ui/NewsFeed";
 import styles from "./DashboardPage.module.css";
 
-const sections = ["Профиль", "Календарь", "Привычки", "Развлечения", "Новости"];
+const sections = ["Новости", "Профиль", "Календарь", "Привычки", "Развлечения"];
 
 function DashboardPage() {
   return (
@@ -17,7 +17,11 @@ function DashboardPage() {
       </header>
       <div className={styles.grid}>
         {sections.map((section) => (
-          <Tile key={section} title={section}>
+          <Tile
+            key={section}
+            title={section}
+            variant={section === "Новости" ? "news" : undefined}
+          >
             {section === "Профиль" ? (
               <ProfileForm />
             ) : section === "Календарь" ? (
@@ -27,7 +31,7 @@ function DashboardPage() {
             ) : section === "Развлечения" ? (
               <FortunePanel />
             ) : (
-              <Empty message="Раздел появится на следующих этапах." />
+              <NewsFeed />
             )}
           </Tile>
         ))}
