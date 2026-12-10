@@ -1,0 +1,35 @@
+{
+  "articles": [
+    {
+      "id": "example:format-article-1",
+      "title": "Пример формата — условная новость о науке",
+      "url": "https://example.invalid/news/1",
+      "source": "Пример источника",
+      "sourceCode": "example",
+      "category": "Наука",
+      "publishedAt": "2026-01-15T10:00:00+03:00",
+      "summary": "Условное описание для демонстрации формата ответа, не реальная новость."
+    },
+    {
+      "id": "example:format-article-2",
+      "title": "Пример формата — условная новость о культуре",
+      "url": "https://example.invalid/news/2",
+      "source": "Пример источника",
+      "sourceCode": "example",
+      "category": "Культура",
+      "publishedAt": "2026-01-15T09:30:00+03:00",
+      "summary": "Еще одно условное описание; эта запись приведена только как пример структуры."
+    },
+    {
+      "id": "example:format-article-3",
+      "title": "Пример формата — условная новость без даты",
+      "url": "https://example.invalid/news/3",
+      "source": "Пример источника",
+      "sourceCode": "example",
+      "category": "Другое",
+      "publishedAt": null,
+      "summary": null
+    }
+  ],
+  "failedSources": []
+}
